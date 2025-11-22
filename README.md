@@ -1,24 +1,29 @@
-# 新概念英语-全四册
-## New Concept English
+# 新概念英语-全四册（英国口音版本）
+## New Concept English (British Accent Version)
 ### 课文点读系统
 在线课文朗读，单句点读，中英对照，随时随地在线自学英语。  
 
-Demo：[http://nce.ichochy.com](http://nce.ichochy.com)  
+**注：这是基于原项目的英国口音版本，替换了所有美音音频文件为英国口音版本。**
 
 --- 
 
 ## 信息
-Blog：[http://ichochy.com](http://ichochy.com)   
-Email: [me@ichochy.com](mailto:me@ichochy.com)   
-GitHub：[https://github.com/ichochy/nce](https://github.com/ichochy/nce)   
-音频资源：[https://github.com/tangx/New-Concept-English](https://github.com/tangx/New-Concept-English)    
+**原项目作者信息：**
+- Blog：[http://ichochy.com](http://ichochy.com)   
+- Email: [me@ichochy.com](mailto:me@ichochy.com)   
+- 原项目GitHub：[https://github.com/ichochy/nce](https://github.com/ichochy/nce)   
 
 ---
 
 ## 说明
-音频为美音，中文字幕为 [Gemini AI](https://aistudio.google.com) 生成。没有**一一核对**，会有一些错误和不足，欢迎大家指正和完善。
+**本版本特点：**
+- 音频为英国口音，替换了原项目的美音版本
+- 中文字幕为 [Gemini AI](https://aistudio.google.com) 生成
+- 保留了原项目的所有功能和界面
+- 没有**一一核对**，会有一些错误和不足，欢迎大家指正和完善。
 
-自己还特意写了一个Python脚本（[iGSTT](https://ichochy.com/posts/shell/20251015.html)）实现中文翻译
+**翻译说明：**
+- 中文翻译保留了原项目的内容，通过脚本（[iGSTT](https://ichochy.com/posts/shell/20251015.html)）实现
 
 ---
 
