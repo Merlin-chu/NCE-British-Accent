@@ -8,6 +8,34 @@
 2. 您需要在本地安装Git
 3. 您已经完成了本项目的本地Git仓库初始化和代码提交
 
+## GitHub账号设置
+
+如果您还没有GitHub账号，请按照以下步骤创建：
+
+1. 访问 [GitHub官网](https://github.com/)
+2. 点击右上角的"Sign up"按钮
+3. 按照提示输入用户名、邮箱地址和密码
+4. 完成验证步骤
+5. 选择适合您的计划（免费计划即可）
+6. 完成设置问卷或跳过
+
+## 配置Git用户信息
+
+在推送代码之前，您需要在本地配置Git的用户名和邮箱，这将与您的GitHub提交记录关联：
+
+```bash
+# 替换为您的GitHub用户名
+git config --global user.name "您的GitHub用户名"
+
+# 替换为您的GitHub注册邮箱
+git config --global user.email "您的GitHub邮箱"
+
+# 验证配置是否成功
+git config --global --list
+```
+
+这些信息将显示在您的所有Git提交记录中，确保它们与您的GitHub账号信息一致。
+
 ## 步骤
 
 ### 1. 在GitHub上创建一个新的仓库
@@ -62,14 +90,33 @@ git push
 - 如果您使用的是GitHub的双因素认证，您需要使用个人访问令牌而不是密码
 - 音频文件较大，请确保您的网络连接稳定
 
-## 6. 个人访问令牌设置（如需要）
+## 6. 个人访问令牌设置（推荐）
 
-如果您的GitHub账号启用了双因素认证，您需要创建个人访问令牌来代替密码：
+无论您是否启用了双因素认证，使用个人访问令牌都是更安全的方式：
 
-1. 在GitHub上，点击右上角头像 -> Settings -> Developer settings -> Personal access tokens -> Generate new token
-2. 设置token名称，选择适当的权限（至少需要repo权限）
-3. 生成token并复制保存（只显示一次）
-4. 推送时，在密码输入框中粘贴您的个人访问令牌
+1. 在GitHub上，点击右上角头像 -> Settings
+2. 在左侧边栏中，点击"Developer settings"
+3. 点击"Personal access tokens" -> "Tokens (classic)" -> "Generate new token"
+4. 选择"Generate new token (classic)"
+5. 设置token名称（例如："NCE-Project-Token"）
+6. 设置过期时间（根据您的需要选择）
+7. 在权限部分，勾选至少"repo"权限
+8. 滚动到底部，点击"Generate token"
+9. **重要**：立即复制生成的token并保存在安全的地方，因为它只会显示一次
+10. 推送时，当系统要求输入密码，粘贴您的个人访问令牌
+
+如果您不想每次都输入用户名和token，可以配置Git凭据缓存：
+
+```bash
+# 缓存凭据15分钟（默认）
+git config --global credential.helper cache
+
+# 或者设置更长的缓存时间，例如1小时
+git config --global credential.helper 'cache --timeout=3600'
+
+# 或者永久保存（不推荐，除非在您的私人电脑上）
+git config --global credential.helper store
+```
 
 ---
 
