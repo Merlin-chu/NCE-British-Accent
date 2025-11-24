@@ -115,8 +115,9 @@
             const footerHTML = `
                         <div class="end">
                             <p>---谢谢点赞支持---</p>
-                            <p>❤️❤️❤️</p>
-                            <a target="_blank" href="https://ichochy.com"><p>By iChochy</p></a>
+                              <p>❤️❤️❤️</p>
+                              <a target="_blank" href="https://ichochy.com"><p>By iChochy</p></a>
+                               <a target="_blank" href="https://xhslink.com/m/52f8T8nQrSZ"><p>此版本修改自'美林在学习'</p></a>
                         </div>
             `;
             content.innerHTML = sentencesHTML + footerHTML;
@@ -175,6 +176,48 @@
             );
             if (idx !== -1) highlight(idx);
         });
+
+
+        
+        /** -------------------------------------------------         *  键盘控制 (保留但可能因浏览器限制无法工作)         * ------------------------------------------------- */        // 尝试添加键盘事件监听
+        document.addEventListener('keydown', function(e) {
+            console.log('键盘事件触发:', e.keyCode, e.key, e.code);
+            
+            // 阻止默认行为
+            e.preventDefault();
+            
+            // 播放/暂停
+            if (e.keyCode === 32) {
+                if (audio.paused) {
+                    audio.play().catch(err => console.log('播放失败:', err));
+                } else {
+                    audio.pause();
+                }
+                return;
+            }
+            
+            // 句子控制
+            if (state.data.length > 0) {
+                if (e.keyCode === 38) { // 上键
+                    state.activeIdx = Math.max(0, state.activeIdx - 1);
+                    highlight(state.activeIdx);
+                } else if (e.keyCode === 40) { // 下键
+                    state.activeIdx = Math.min(state.data.length - 1, state.activeIdx + 1);
+                    highlight(state.activeIdx);
+                } else if (e.keyCode === 37) { // 左键
+                    const idx = Math.max(0, state.activeIdx);
+                    const {start, end} = state.data[idx];
+                    playSegment(start, end);
+                } else if (e.keyCode === 39) { // 右键
+                    state.activeIdx = (state.activeIdx + 1) % state.data.length;
+                    highlight(state.activeIdx);
+                    const {start, end} = state.data[state.activeIdx];
+                    playSegment(start, end);
+                }
+            }
+        });
+        
+
 
         // 初始化
         loadLrc().then(r => {

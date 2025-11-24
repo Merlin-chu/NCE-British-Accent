@@ -9,8 +9,30 @@
     <link rel="stylesheet" href="static/base.css">
     <link rel="stylesheet" href="static/lesson.css">
     <script src="static/lesson.js"></script>
+    <!-- 测试键盘事件是否能被捕获 -->
+    <script>
+        // 简单的测试脚本，直接添加到HTML中
+        console.log('测试脚本已加载');
+        
+        // 在DOM加载完成后添加事件监听
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM加载完成，添加键盘事件监听');
+            
+            // 直接在文档上添加键盘事件监听
+            document.addEventListener('keydown', function(e) {
+                console.log('HTML测试脚本捕获到键盘事件:', e.keyCode, e.key, e.code);
+                e.preventDefault();
+            });
+            
+            // 添加点击事件，确保body获得焦点
+            document.addEventListener('click', function() {
+                document.body.focus();
+                console.log('页面被点击，body已聚焦:', document.activeElement);
+            });
+        });
+    </script>
 </head>
-<body>
+<body tabindex="0">
 <div class="container">
     <a href="index.html">
         <div class="header">

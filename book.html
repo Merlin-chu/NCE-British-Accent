@@ -7,73 +7,588 @@
     <link rel="icon" href="/images/favicon.png" type="image/png">
     <link rel="apple-touch-icon" href="/images/favicon.png">
     <link rel="stylesheet" href="static/base.css"/>
-    <link rel="stylesheet" href="static/book.css"/>
-    <script src="static/book.js"></script>
+    <link rel="stylesheet" href="static/lesson.css"/>
+    <style>
+        /* 左右分栏布局 */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 120px);
+            overflow: hidden;
+        }
+        
+        /* 左侧课程列表 */
+        .left-sidebar {
+            width: 40%;
+            overflow-y: auto;
+            padding: 10px;
+            position: relative;
+        }
+        
+        /* 可拖动分隔条 */
+        .resizer {
+            width: 5px;
+            background: #444;
+            cursor: ew-resize;
+            margin: 0 2px;
+            flex-shrink: 0;
+            transition: background-color 0.3s;
+        }
+        
+        .resizer:hover {
+            background: linear-gradient(135deg, #2458CA, #458E37);
+        }
+        
+        /* 右侧内容区域 */
+        .right-content {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        /* 教材容器 */
+        .book-group {
+            margin-bottom: 20px;
+        }
+        
+        .book-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .book-header img {
+            width: 50px;
+            height: 70px;
+            margin-right: 10px;
+        }
+        
+        .book-title h3 {
+            margin: 0;
+            font-size: 16px;
+        }
+        
+        .book-title h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        /* 课程列表 */
+        .lessons-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .lesson-item {
+            padding: 10px;
+            background: #2A2A2A;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .lesson-item:hover {
+            background: linear-gradient(135deg, #2458CA, #458E37);
+        }
+        
+        .lesson-item .lesson-number {
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        /* 右侧内容样式 */
+        .right-content .book-container {
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .right-content #content {
+            height: calc(100vh - 280px);
+        }
+        
+        /* 页脚样式 */
+        footer {
+            padding: 10px;
+            border-top: 1px solid #333;
+        }
+        
+        footer audio {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    </style>
+    <script>
+        (() => {
+            document.addEventListener('DOMContentLoaded', () => {
+                /** 正则常量 */
+                const LINE_RE = /\[(\d+:\d+\.\d+)\](.*)/;
+                const TIME_RE = /\[(\d+):(\d+(?:\.\d+)?)\]/;
+                const INFO_RE = {
+                    album: /\[al:(.*)\]/,
+                    artist: /\[ar:(.*)\]/,
+                    title: /\[ti:(.*)\]/,
+                    by: /\[by:(.*)\]/
+                };
+                
+                /** 实现左右分栏拖动调整功能 */
+                const resizer = document.getElementById('resizer');
+                const leftSidebar = document.querySelector('.left-sidebar');
+                const rightContent = document.querySelector('.right-content');
+                const mainContainer = document.querySelector('.main-container');
+                
+                let isResizing = false;
+                
+                resizer.addEventListener('mousedown', (e) => {
+                    isResizing = true;
+                    document.body.style.cursor = 'ew-resize';
+                    document.body.style.userSelect = 'none';
+                });
+                
+                document.addEventListener('mousemove', (e) => {
+                    if (!isResizing) return;
+                    
+                    // 获取容器的左侧位置和宽度
+                    const containerRect = mainContainer.getBoundingClientRect();
+                    const containerLeft = containerRect.left;
+                    const containerWidth = containerRect.width;
+                    
+                    // 计算新的左侧面板宽度
+                    let newLeftWidth = e.clientX - containerLeft;
+                    
+                    // 限制最小宽度（150px）和最大宽度（容器宽度的80%）
+                    const minWidth = 150;
+                    const maxWidth = containerWidth * 0.8;
+                    newLeftWidth = Math.max(minWidth, Math.min(maxWidth, newLeftWidth));
+                    
+                    // 计算百分比
+                    const leftPercent = (newLeftWidth / containerWidth) * 100;
+                    const rightPercent = 100 - leftPercent;
+                    
+                    // 更新宽度
+                    leftSidebar.style.width = `${leftPercent}%`;
+                    rightContent.style.width = `${rightPercent}%`;
+                });
+                
+                document.addEventListener('mouseup', () => {
+                    if (isResizing) {
+                        isResizing = false;
+                        document.body.style.cursor = '';
+                        document.body.style.userSelect = '';
+                    }
+                });
+                
+                // 触摸设备支持
+                resizer.addEventListener('touchstart', (e) => {
+                    isResizing = true;
+                    e.preventDefault();
+                });
+                
+                document.addEventListener('touchmove', (e) => {
+                    if (!isResizing) return;
+                    e.preventDefault();
+                    
+                    const touch = e.touches[0];
+                    // 获取容器的左侧位置和宽度
+                    const containerRect = mainContainer.getBoundingClientRect();
+                    const containerLeft = containerRect.left;
+                    const containerWidth = containerRect.width;
+                    
+                    // 计算新的左侧面板宽度
+                    let newLeftWidth = touch.clientX - containerLeft;
+                    
+                    // 限制最小宽度（150px）和最大宽度（容器宽度的80%）
+                    const minWidth = 150;
+                    const maxWidth = containerWidth * 0.8;
+                    newLeftWidth = Math.max(minWidth, Math.min(maxWidth, newLeftWidth));
+                    
+                    // 计算百分比
+                    const leftPercent = (newLeftWidth / containerWidth) * 100;
+                    const rightPercent = 100 - leftPercent;
+                    
+                    // 更新宽度
+                    leftSidebar.style.width = `${leftPercent}%`;
+                    rightContent.style.width = `${rightPercent}%`;
+                });
+                
+                document.addEventListener('touchend', () => {
+                    isResizing = false;
+                });
+
+                /** DOM 引用 */
+                const audio = document.getElementById('player');
+                const content = document.getElementById('content');
+                const bookTitleEl = document.getElementById('book-title');
+                const lessonTitleEl = document.getElementById('lesson-title');
+                const lessonLRCByEl = document.getElementById('lesson-lrc-by');
+
+                /** 数据结构 */
+                const state = {
+                    data: [],          // [{en, cn, start, end}]
+                    album: '',
+                    artist: '',
+                    title: '',
+                    by: '',
+                    segmentEnd: 0,
+                    activeIdx: -1
+                };
+
+                let lessonsData = {};
+                
+                // 加载数据
+                loadData().then(() => {
+                    // 生成课程列表
+                    generateLessons();
+                    
+                    // 检查URL哈希值，决定加载哪一册的内容
+                    const hash = location.hash.slice(1).split('?')[0];
+                    let bookNumber = 1;
+                    if (hash && hash.startsWith('NCE')) {
+                        bookNumber = parseInt(hash.replace('NCE', ''));
+                        if (isNaN(bookNumber)) bookNumber = 1;
+                    }
+                    
+                    // 根据册数过滤课程列表
+                    filterLessonsByBook(bookNumber);
+                    
+                    // 根据册数加载第一课
+                    setTimeout(() => {
+                        let firstLesson;
+                        // 注意：使用字符串作为键来访问lessonsData
+                        const bookNumberStr = bookNumber.toString();
+                        
+                        if (bookNumber === 1) {
+                            firstLesson = 'NCE1/001&002－Excuse Me';
+                        } else {
+                            // 获取对应册数的第一课
+                            const firstLessonData = lessonsData[bookNumberStr][0];
+                            firstLesson = `NCE${bookNumber}/${firstLessonData.filename}`;
+                        }
+                        loadLesson(firstLesson);
+                    }, 500);
+                });
+
+                async function loadData() {
+                    try {
+                        const dataSrc = 'static/data.json';
+                        const dataRes = await fetch(dataSrc);
+                        lessonsData = await dataRes.json();
+                    } catch (error) {
+                        console.error('加载数据失败:', error);
+                    }
+                }
+
+                // 生成课程列表
+                function generateLessons() {
+                    const leftSidebar = document.querySelector('.left-sidebar');
+                    
+                    // 生成四册教材
+                    for (let bookNumber = 1; bookNumber <= 4; bookNumber++) {
+                        const bookGroup = document.createElement('div');
+                        bookGroup.className = 'book-group';
+                        bookGroup.id = `book-group-${bookNumber}`; // 添加ID以便后续控制显示
+                        
+                        // 教材头部
+                        const bookHeader = document.createElement('div');
+                        bookHeader.className = 'book-header';
+                        bookHeader.innerHTML = `
+                            <img src="images/NCE${bookNumber}.jpg" alt="NCE${bookNumber}">
+                            <div class="book-title">
+                                <h3>新概念英语第${bookNumber}册</h3>
+                                <h4>${['英语初阶', '实践与进步', '培养技能', '流利英语'][bookNumber - 1]}</h4>
+                            </div>
+                        `;
+                        
+                        // 课程列表
+                        const lessonsList = document.createElement('div');
+                        lessonsList.className = 'lessons-list';
+                        
+                        // 添加课程项 - 使用字符串作为键
+                        const bookNumberStr = bookNumber.toString();
+                        const lessons = lessonsData[bookNumberStr];
+                        lessons.forEach((lesson, index) => {
+                            let lessonNumber = index + 1;
+                            if (bookNumber === 1) {
+                                lessonNumber = index * 2 + 1;
+                                lessonNumber = `${lessonNumber}&${lessonNumber + 1}`;
+                            }
+                            
+                            const lessonItem = document.createElement('div');
+                            lessonItem.className = 'lesson-item';
+                            lessonItem.innerHTML = `
+                                <span class="lesson-number">第${lessonNumber}课</span>
+                                <span class="lesson-title">${lesson.title}</span>
+                            `;
+                            
+                            // 点击事件
+                            lessonItem.addEventListener('click', () => {
+                                const filename = `NCE${bookNumber}/${lesson.filename}`;
+                                loadLesson(filename);
+                            });
+                            
+                            lessonsList.appendChild(lessonItem);
+                        });
+                        
+                        // 组装教材组
+                        bookGroup.appendChild(bookHeader);
+                        bookGroup.appendChild(lessonsList);
+                        
+                        // 添加到左侧边栏
+                        leftSidebar.appendChild(bookGroup);
+                    }
+                }
+                
+                // 根据册数过滤课程列表
+                function filterLessonsByBook(bookNumber) {
+                    const bookGroups = document.querySelectorAll('.book-group');
+                    bookGroups.forEach((group, index) => {
+                        if (index + 1 === bookNumber) {
+                            group.style.display = 'block';
+                        } else {
+                            group.style.display = 'none';
+                        }
+                    });
+                }
+
+                // 加载课程
+                async function loadLesson(filename) {
+                    console.log('加载课程:', filename);
+                    if (!filename) return;
+                    
+                    const book = filename.split('/')[0];
+                    const mp3Src = `${filename}.mp3`;
+                    const lrcSrc = `${filename}.lrc`;
+
+                    // 设置音频源
+                    audio.src = mp3Src;
+
+                    // 加载并解析LRC文件
+                    try {
+                        await loadLrc(lrcSrc);
+                    } catch (error) {
+                        console.error('加载LRC失败:', error);
+                    }
+                }
+
+                // 解析LRC文件
+                async function loadLrc(lrcSrc) {
+                    const lrcRes = await fetch(lrcSrc);
+                    const text = await lrcRes.text();
+                    const lines = text.split(/\r?\n/).filter(Boolean);
+
+                    // 重置状态
+                    state.data = [];
+                    state.album = '';
+                    state.artist = '';
+                    state.title = '';
+                    state.by = '';
+                    state.segmentEnd = 0;
+                    state.activeIdx = -1;
+
+                    lines.forEach((raw, i) => {
+                        const line = raw.trim();
+                        const match = line.match(LINE_RE);
+                        if (!match) {
+                            parseInfo(line);
+                            return;
+                        }
+
+                        const start = parseTime(`[${match[1]}]`);
+                        const [en, cn = ''] = match[2].split('|').map(s => s.trim());
+
+                        let end = 0;
+                        for (let j = i + 1; j < lines.length; j++) {
+                            const nxt = lines[j].match(LINE_RE);
+                            if (nxt) {
+                                end = parseTime(`[${nxt[1]}]`);
+                                break;
+                            }
+                        }
+                        state.data.push({en, cn, start, end});
+                    });
+                    
+                    render();
+                }
+
+                // 解析元信息
+                function parseInfo(line) {
+                    for (const key in INFO_RE) {
+                        // 跳过[by:]标签，避免显示广告信息
+                        if (key === 'by') continue;
+                        
+                        const m = line.match(INFO_RE[key]);
+                        if (m) state[key] = m[1];
+                    }
+                }
+
+                // 解析时间
+                function parseTime(tag) {
+                    const m = TIME_RE.exec(tag);
+                    return m ? parseInt(m[1], 10) * 60 + parseFloat(m[2]) - 0.5 : 0;
+                }
+
+                // 渲染歌词
+                function render() {
+                    bookTitleEl.textContent = state.album;
+                    lessonTitleEl.textContent = state.title;
+                    lessonLRCByEl.textContent = state.by;
+
+                    const sentencesHTML = state.data.map(
+                        (item, idx) =>
+                            `<div class="sentence" data-idx="${idx}">
+                            <div class="en">${item.en}</div>
+                            <div class="cn">${item.cn}</div>
+                        </div>`
+                    ).join('');
+                    
+                    const footerHTML = `
+                        <div class="end">
+                            <p>---谢谢点赞支持---</p>
+                            <p>❤️❤️❤️</p>
+                            <a target="_blank" href="https://ichochy.com"><p>By iChochy</p></a>
+                            <a target="_blank" href="https://xhslink.com/m/52f8T8nQrSZ"><p>此版本修改自'美林在学习'</p></a>
+                        </div>
+                    `;
+                    
+                    content.innerHTML = sentencesHTML + footerHTML;
+
+                    // 绑定句子点击事件
+                    bindSentenceEvents();
+                }
+
+                // 绑定句子点击事件
+                function bindSentenceEvents() {
+                    const sentences = content.querySelectorAll('.sentence');
+                    sentences.forEach(sentence => {
+                        sentence.addEventListener('click', () => {
+                            const idx = Number(sentence.dataset.idx);
+                            const {start, end} = state.data[idx];
+                            playSegment(start, end);
+                        });
+                    });
+                }
+
+                // 播放区间
+                function playSegment(start, end) {
+                    state.segmentEnd = end;
+                    audio.currentTime = start;
+                    audio.play();
+                    state.activeIdx = -1;
+                }
+
+                // 音频时间更新事件
+                audio.addEventListener('timeupdate', () => {
+                    const cur = audio.currentTime;
+                    // 区间结束自动暂停
+                    if (state.segmentEnd && cur >= state.segmentEnd) {
+                        audio.pause();
+                        audio.currentTime = state.segmentEnd;
+                        state.segmentEnd = 0;
+                        state.activeIdx = -1;
+                        return;
+                    }
+
+                    // 找到当前句子索引
+                    const idx = state.data.findIndex(
+                        item => cur > item.start && (cur < item.end || !item.end)
+                    );
+                    if (idx !== -1) highlight(idx);
+                });
+                
+                // 键盘控制
+                document.addEventListener('keydown', function(e) {
+                    // 阻止默认行为
+                    e.preventDefault();
+                    
+                    // 播放/暂停
+                    if (e.keyCode === 32) {
+                        if (audio.paused) {
+                            audio.play().catch(err => console.log('播放失败:', err));
+                        } else {
+                            audio.pause();
+                        }
+                        return;
+                    }
+                    
+                    // 句子控制
+                    if (state.data.length > 0) {
+                        if (e.keyCode === 38) { // 上键
+                            state.activeIdx = Math.max(0, state.activeIdx - 1);
+                            highlight(state.activeIdx);
+                        } else if (e.keyCode === 40) { // 下键
+                            state.activeIdx = Math.min(state.data.length - 1, state.activeIdx + 1);
+                            highlight(state.activeIdx);
+                        } else if (e.keyCode === 37) { // 左键
+                            const idx = Math.max(0, state.activeIdx);
+                            const {start, end} = state.data[idx];
+                            playSegment(start, end);
+                        } else if (e.keyCode === 39) { // 右键
+                            state.activeIdx = (state.activeIdx + 1) % state.data.length;
+                            highlight(state.activeIdx);
+                            const {start, end} = state.data[state.activeIdx];
+                            playSegment(start, end);
+                        }
+                    }
+                });
+
+                // 高亮句子
+                function highlight(idx) {
+                    if (idx === state.activeIdx) return;
+                    const prev = content.querySelector('.sentence.active');
+                    if (prev) prev.classList.remove('active');
+                    const cur = content.querySelector(`.sentence[data-idx="${idx}"]`);
+                    if (cur) {
+                        cur.classList.add('active');
+                        cur.scrollIntoView({behavior: 'smooth', block: 'center'});
+                    }
+                    state.activeIdx = idx;
+                }
+            });
+        })();
+    </script>
 </head>
 <body>
-<div class="container">
-    <a href="index.html">
-        <div class="header">
-            <h1>新概念英语</h1>
-            <p>New Concept English</p>
+    <div class="container">
+        <a href="index.html">
+            <div class="header">
+                <h1>新概念英语</h1>
+                <p>New Concept English</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="main-container">
+        <!-- 左侧课程列表 -->
+        <div class="left-sidebar">
+            <!-- 课程列表将通过JavaScript动态生成 -->
         </div>
-    </a>
-</div>
-<!-- （一）课文列表 -->
-<div class="book-container" id="book-1">
-    <div class="book-header">
-        <img src="images/NCE1.jpg" alt="First Things First"/>
-        <div class="book-title">
-            <h3>新概念英语第一册</h3>
-            <hr/>
-            <h4>英语初阶</h4>
+        
+        <!-- 可拖动分隔条 -->
+        <div class="resizer" id="resizer"></div>
+
+        <!-- 右侧内容区域 -->
+        <div class="right-content">
+            <div class="book-container">
+                <header class="book-header">
+                    <div class="book-title">
+                        <h3 id="book-title"></h3>
+                        <hr>
+                        <h4 id="lesson-title">请选择一篇课文开始学习</h4>
+                        <p id="lesson-lrc-by"></p>
+                    </div>
+                </header>
+                <main id="content"></main>
+            </div>
+            <footer>
+                <audio id="player" controls="controls"></audio>
+                <hr>
+                <a target="_blank" href="https://github.com/ichochy/nce">© 2025 iChochy</a>
+            </footer>
         </div>
     </div>
-    <div class="lessons-grid" id="book-1-lessons"></div>
-</div>
-
-<!-- （二）课文列表 -->
-<div class="book-container" id="book-2">
-    <div class="book-header">
-        <img src="images/NCE2.jpg" alt="Practice and Progress"/>
-        <div class="book-title">
-            <h3>新概念英语第二册</h3>
-            <hr/>
-            <h4>实践与进步</h4>
-        </div>
-    </div>
-    <div class="lessons-grid" id="book-2-lessons"></div>
-</div>
-
-<!-- （三）课文列表 -->
-<div class="book-container" id="book-3">
-    <div class="book-header">
-        <img src="images/NCE3.jpg" alt="Developing Skills"/>
-        <div class="book-title">
-            <h3>新概念英语第三册</h3>
-            <hr/>
-            <h4>培养技能</h4>
-        </div>
-    </div>
-    <div class="lessons-grid" id="book-3-lessons"></div>
-</div>
-
-<!-- （四）课文列表 -->
-<div class="book-container" id="book-4">
-    <div class="book-header">
-        <img src="images/NCE4.jpg" alt="Fluency in English"/>
-        <div class="book-title">
-            <h3>新概念英语第四册</h3>
-            <hr/>
-            <h4>流利英语</h4>
-        </div>
-    </div>
-    <div class="lessons-grid" id="book-4-lessons"></div>
-</div>
-
-<footer>
-    <hr/>
-    <a target="_blank" href="https://github.com/ichochy/nce">© 2025 iChochy</a>
-</footer>
 </body>
 </html>

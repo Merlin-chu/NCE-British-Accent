@@ -55,7 +55,7 @@ git config --global --list
 
 ```bash
 # 替换下面的URL为您的GitHub仓库URL
-git remote add origin https://github.com/您的用户名/您的仓库名.git
+git remote add origin https://github.com/Merlin-chu/NCE-British-Accent.git
 git branch -M main
 git push -u origin main
 ```
@@ -66,7 +66,7 @@ git push -u origin main
 
 ```bash
 # 添加远程仓库（替换为您的GitHub仓库URL）
-git remote add origin https://github.com/您的用户名/您的仓库名.git
+git remote add origin https://github.com/Merlin-chu/NCE-British-Accent.git
 
 # 确保本地分支名称为main
 git branch -M main
